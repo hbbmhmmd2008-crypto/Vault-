@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Vault</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+        .lock-container {
+            text-align: center;
+            width: 100%;
+            max-width: 320px;
+        }
+        h2 { font-weight: 400; color: #94a3b8; }
+        .pin-display {
+            font-size: 32px;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+            height: 40px;
+            color: #38bdf8;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 10px;
+        }
+        button {
+            background: #1e293b;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        button:active { background: #334155; }
+        .clear { background: #ef4444; font-size: 16px; }
+        .secret-content { display: none; text-align: center; padding: 20px; }
+        .success-text { color: #4ade80; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+    <!-- Lock Screen UI -->
+    <div id="lockScreen" class="lock-container">
+        <h2>Enter Dynamic PIN</h2>
+        <div id="pinDisplay" class="pin-display">____</div>
+        <div class="grid">
+            <button onclick="press(1)">1</button><button onclick="press(2)">2</button><button onclick="press(3)">3</button>
+            <button onclick="press(4)">4</button><button onclick="press(5)">5</button><button onclick="press(6)">6</button>
+            <button onclick="press(7)">7</button><button onclick="press(8)">8</button><button onclick="press(9)">9</button>
+            <button class="clear" onclick="clearPin()">Clear</button>
+            <button onclick="press(0)">0</button>
+        </div>
+    </div>
+
+    <!-- Protected Content Area -->
+    <div id="secretContent" class="secret-content">
+        <h1 class="success-text">✓ Access Granted</h1>
+        <p>This is your private, secure space inside the phone.</p>
+        <button style="border-radius:8px; width:auto; height:auto; padding:10px 20px; font-size:16px;" onclick="lockAgain()">Lock Vault</button>
+    </div>
+
+    <script>
+        let inputPin = "";
+
+        function press(num) {
+            if (inputPin.length >= 4) return;
+            inputPin += num;
+            document.getElementById("pinDisplay").innerText = "*".repeat(inputPin.length) + "_".repeat(4 - inputPin.length);
+            
+            if (inputPin.length === 4) {
+                checkPin();
+            }
+        }
+
+        function clearPin() {
+            inputPin = "";
+            document.getElementById("pinDisplay").innerText = "____";
+        }
+
+        function checkPin() {
+            // Get current phone time
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            // The master key changes every minute (HHMM format)
+            const correctPin = hours + minutes;
+
+            if (inputPin === correctPin) {
+                document.getElementById("lockScreen").style.display = "none";
+                document.getElementById("secretContent").style.display = "block";
+                clearPin();
+            } else {
+                alert("Incorrect PIN. The time has changed or code is wrong.");
+                clearPin();
+            }
+        }
+
+        function lockAgain() {
+            document.getElementById("secretContent").style.display = "none";
+            document.getElementById("lockScreen").style.display = "block";
+            clearPin();
+        }
+    </script>
+</body>
+</html>
